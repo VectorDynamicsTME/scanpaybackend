@@ -1,4 +1,4 @@
-package com.scanpay.dto;
+package com.scanpay.dto.response;
 
 import lombok.Builder;
 import lombok.Data;

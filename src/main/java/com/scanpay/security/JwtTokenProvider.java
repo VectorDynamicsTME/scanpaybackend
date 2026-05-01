@@ -18,9 +18,11 @@ public class JwtTokenProvider {
     @Value("${scanpay.jwt.expiration}")
     private int jwtExpirationInMs;
 
+    @Value("${scanpay.jwt.refresh-expiration}")
+    private int refreshExpirationInMs;
+
     private Key key;
 
-    // Get signing key
     private Key getSigningKey() {
         if (key == null) {
             byte[] keyBytes = jwtSecret.getBytes();
@@ -36,6 +38,21 @@ public class JwtTokenProvider {
         return Jwts.builder()
                 .setSubject(phoneNumber)
                 .claim("userId", userId)
+                .claim("type", "access")
+                .setIssuedAt(now)
+                .setExpiration(expiryDate)
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
+    public String generateRefreshToken(String phoneNumber, Long userId) {
+        Date now = new Date();
+        Date expiryDate = new Date(now.getTime() + refreshExpirationInMs);
+
+        return Jwts.builder()
+                .setSubject(phoneNumber)
+                .claim("userId", userId)
+                .claim("type", "refresh")
                 .setIssuedAt(now)
                 .setExpiration(expiryDate)
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
@@ -48,7 +65,6 @@ public class JwtTokenProvider {
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
-
         return claims.getSubject();
     }
 
@@ -58,7 +74,6 @@ public class JwtTokenProvider {
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
-
         return claims.get("userId", Long.class);
     }
 
@@ -68,6 +83,19 @@ public class JwtTokenProvider {
             return true;
         } catch (JwtException | IllegalArgumentException e) {
             log.error("Invalid JWT token: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean isRefreshToken(String token) {
+        try {
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(getSigningKey())
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+            return "refresh".equals(claims.get("type"));
+        } catch (Exception e) {
             return false;
         }
     }

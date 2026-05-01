@@ -1,4 +1,4 @@
-package com.scanpay.dto;
+package com.scanpay.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -6,8 +6,8 @@ import lombok.Data;
 @Data
 public class LoginRequest {
 
-    @NotBlank(message = "Phone number or email is required")
-    private String username;  // Can be phone or email
+    @NotBlank(message = "Username or phone number is required")
+    private String username;
 
     @NotBlank(message = "Password is required")
     private String password;

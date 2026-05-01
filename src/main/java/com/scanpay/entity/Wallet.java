@@ -21,27 +21,19 @@ public class Wallet {
     private Long id;
 
     @Column(unique = true, nullable = false)
-    private String walletId;  // e.g., "SP" + userId + timestamp
+    private String walletId;
 
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(nullable = false, precision = 15, scale = 2)
+    @Column(nullable = false, precision = 15, scale = 0)
     @Builder.Default
     private BigDecimal balance = BigDecimal.ZERO;
 
-    @Column(nullable = false, precision = 15, scale = 2)
+    @Column(nullable = false)
     @Builder.Default
-    private BigDecimal totalDeposited = BigDecimal.ZERO;
-
-    @Column(nullable = false, precision = 15, scale = 2)
-    @Builder.Default
-    private BigDecimal totalSpent = BigDecimal.ZERO;
-
-    @Column(name = "currency", nullable = false)
-    @Builder.Default
-    private String currency = "UGX";  // Ugandan Shilling
+    private String currency = "UGX";
 
     @Column(name = "is_active")
     @Builder.Default
@@ -67,17 +59,14 @@ public class Wallet {
         updatedAt = LocalDateTime.now();
     }
 
-    // Business methods
-    public void addBalance(BigDecimal amount) {
+    public void credit(BigDecimal amount) {
         this.balance = this.balance.add(amount);
-        this.totalDeposited = this.totalDeposited.add(amount);
     }
 
-    public void deductBalance(BigDecimal amount) {
+    public void debit(BigDecimal amount) {
         if (this.balance.compareTo(amount) < 0) {
-            throw new RuntimeException("Insufficient balance");
+            throw new RuntimeException("Insufficient balance. Available: UGX " + this.balance);
         }
         this.balance = this.balance.subtract(amount);
-        this.totalSpent = this.totalSpent.add(amount);
     }
 }

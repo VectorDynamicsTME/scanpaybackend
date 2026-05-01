@@ -1,7 +1,5 @@
 package com.scanpay.entity;
 
-import com.scanpay.entity.enums.UserRole;
-import com.scanpay.entity.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,7 +19,10 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(nullable = false, unique = true, length = 20)
+    private String username;
+
+    @Column(nullable = false, unique = true, length = 15)
     private String phoneNumber;
 
     @Column(nullable = false, length = 100)
@@ -33,12 +34,14 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private UserRole role = UserRole.USER;
+    private String role = "USER";
 
-    @Enumerated(EnumType.STRING)
-    private UserStatus status = UserStatus.ACTIVE;
+    @Column(nullable = false)
+    private String status = "ACTIVE";
+
+    @Column(name = "kyc_verified")
+    private boolean kycVerified = false;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -48,9 +51,6 @@ public class User {
 
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
-
-    @Column(name = "kyc_verified")
-    private boolean kycVerified = false;
 
     @PrePersist
     protected void onCreate() {
