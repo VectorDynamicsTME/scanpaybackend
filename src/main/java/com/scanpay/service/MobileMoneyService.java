@@ -9,39 +9,30 @@ import java.math.BigDecimal;
 @Slf4j
 public class MobileMoneyService {
 
-    @Value("${mtn.momo.api-key:test_key}")
+    @Value("${MTN_API_KEY:}")
     private String mtnApiKey;
 
-    @Value("${airtel.money.api-key:test_key}")
+    @Value(" ${AIRTEL_API_KEY:}")
     private String airtelApiKey;
 
-    public PaymentResult processAirtimePurchase(String provider, String phoneNumber, BigDecimal amount) {
-        log.info("Processing {} airtime purchase for {} amount UGX {}", provider, phoneNumber, amount);
+    public PaymentResult processAirtimePurchase(
+            String provider,
+            String phoneNumber,
+            BigDecimal amount) {
 
-        // Validate Uganda phone number
-        String formattedPhone = formatUgandaPhoneNumber(phoneNumber);
-
-        // In production, integrate with actual MTN/Airtel APIs
-        // For now, simulate successful payment
-        try {
-            // Simulate API call delay
-            Thread.sleep(1000);
-
-            return PaymentResult.success("REF_" + System.currentTimeMillis());
-        } catch (Exception e) {
-            return PaymentResult.failure("Payment processing failed: " + e.getMessage());
-        }
+        return PaymentResult.failure(
+                "Airtime integration is not enabled"
+        );
     }
 
-    public PaymentResult processBillPayment(String billerCode, String accountNumber, BigDecimal amount) {
-        log.info("Processing bill payment for {} account {} amount UGX {}", billerCode, accountNumber, amount);
+    public PaymentResult processBillPayment(
+            String billerCode,
+            String accountNumber,
+            BigDecimal amount) {
 
-        try {
-            Thread.sleep(1000);
-            return PaymentResult.success("BILL_REF_" + System.currentTimeMillis());
-        } catch (Exception e) {
-            return PaymentResult.failure("Bill payment failed: " + e.getMessage());
-        }
+        return PaymentResult.failure(
+                "Bill payment integration is not enabled"
+        );
     }
 
     private String formatUgandaPhoneNumber(String phoneNumber) {

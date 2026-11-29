@@ -1,4 +1,4 @@
-package com.scanpay.entity.enums;
+package com.scanpay.enums;
 
 // Enums (add these inside the same file or separate files)
 public enum UserRole {

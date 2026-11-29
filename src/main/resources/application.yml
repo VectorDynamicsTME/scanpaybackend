@@ -1,46 +1,32 @@
+
 server:
   port: 8080
   servlet:
     context-path: /api/v1
 
 spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/scanpay_db
-    username: postgres
-    password: postgres
-    driver-class-name: org.postgresql.Driver
+  application:
+    name: scanpay
 
   jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
+    open-in-view: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
-
-  mail:
-    host: smtp.gmail.com
-    port: 587
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
+        jdbc:
+          time_zone: UTC
 
   data:
     redis:
-      host: localhost
-      port: 6379
+      repositories:
+        enabled: false
 
 scanpay:
   jwt:
-    secret: ${JWT_SECRET:scanPaySecretKey2024ForUgandaMarketAtLeast32Chars}
-    expiration: 86400000  # 24 hours
-    refresh-expiration: 604800000  # 7 days
+    secret: ${JWT_SECRET}
+    expiration: 86400000
+    refresh-expiration: 604800000
+
+
 
   security:
     bcrypt-strength: 12
@@ -48,23 +34,11 @@ scanpay:
     max-login-attempts: 5
     lockout-duration-minutes: 30
 
-  # Uganda Mobile Money
-  mtn:
-    api-key: ${MTN_API_KEY:test_key}
-    subscription-key: ${MTN_SUBSCRIPTION_KEY:test_key}
-    base-url: https://sandbox.mtn.co.ug/
-
-  airtel:
-    api-key: ${AIRTEL_API_KEY:test_key}
-    base-url: https://openapi.airtel.ug/
-
-  # Transaction Limits (UGX)
   transaction:
-    daily-limit: 5000000   # 5 million UGX
-    per-transaction-limit: 2000000  # 2 million UGX
-    minimum-amount: 100    # 100 UGX
+    daily-limit: 5000000
+    per-transaction-limit: 2000000
+    minimum-amount: 100
 
-logging:
-  level:
-    com.scanpay: DEBUG
-    org.springframework.security: WARN
+  features:
+      wallet-enabled: false
+      payments-enabled: false

@@ -6,8 +6,16 @@ import com.scanpay.entity.User;
 import com.scanpay.service.WalletService;
 import com.scanpay.security.CurrentUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+
+@ConditionalOnProperty(
+        prefix = "scanpay.features",
+        name = "wallet-enabled",
+        havingValue = "true"
+)
 
 @RestController
 @RequestMapping("/wallet")
@@ -21,4 +29,6 @@ public class WalletController {
         WalletResponse response = walletService.getWalletBalance(user.getId());
         return ResponseEntity.ok(ApiResponse.success(response));
     }
+
+
 }

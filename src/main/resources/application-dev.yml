@@ -1,0 +1,66 @@
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/scanpay_dev
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+
+    data:
+      redis:
+        host: ${REDIS_HOST:localhost}
+        port: ${REDIS_PORT:6379}
+        database: ${REDIS_DATABASE:0}
+        timeout: 5s
+        connect-timeout: 5s
+
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+scanpay:
+  mtn:
+    api-key: ${MTN_API_KEY:}
+    subscription-key: ${MTN_SUBSCRIPTION_KEY:}
+
+  airtel:
+    api-key: ${AIRTEL_API_KEY:}
+
+logging:
+  level:
+    com.scanpay: DEBUG
+    org.springframework.security: WARN
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+  endpoint:
+    health:
+      show-details: never
+
+  health:
+    mail:
+      enabled: false

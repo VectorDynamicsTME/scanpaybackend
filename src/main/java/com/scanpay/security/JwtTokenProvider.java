@@ -16,10 +16,10 @@ public class JwtTokenProvider {
     private String jwtSecret;
 
     @Value("${scanpay.jwt.expiration}")
-    private int jwtExpirationInMs;
+    private long jwtExpirationInMs;
 
     @Value("${scanpay.jwt.refresh-expiration}")
-    private int refreshExpirationInMs;
+    private long refreshExpirationInMs;
 
     private Key key;
 

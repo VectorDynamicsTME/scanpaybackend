@@ -1,5 +1,6 @@
 package com.scanpay.service;
 
+import com.scanpay.dto.request.AirtimeRequest;
 import com.scanpay.dto.request.PaymentRequest;
 import com.scanpay.dto.response.TransactionResponse;
 import com.scanpay.entity.Transaction;
@@ -12,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.scanpay.dto.request.AirtimeRequest;
+import com.scanpay.enums.MobileNetwork;
 import java.math.BigDecimal;
 
 @Service
@@ -23,6 +26,9 @@ public class PaymentService {
     private final WalletRepository walletRepository;
     private final TransactionRepository transactionRepository;
     private final MobileMoneyService mobileMoneyService;
+    private final AirtimeRecipientResolver airtimeRecipientResolver;
+    private final MobileNetworkDetectionService networkDetectionService;
+
 
     @Transactional
     public TransactionResponse sendMoney(Long userId, PaymentRequest request) {
@@ -77,50 +83,72 @@ public class PaymentService {
                 .build();
     }
 
-    @Transactional
-    public TransactionResponse buyAirtime(Long userId, String provider, String phoneNumber, BigDecimal amount) {
-        log.info("Buying {} airtime for {} amount UGX {}", provider, phoneNumber, amount);
 
+
+    public TransactionResponse buyAirtime(
+            Long userId,
+            AirtimeRequest request) {
+
+        // 1. Find the authenticated user
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
+        // 2. Determine the recipient phone number
+        String phoneNumber = airtimeRecipientResolver.resolve(
+                user.getPhoneNumber(),
+                request
+        );
+
+        // 3. Automatically detect the mobile network
+        MobileNetwork network =
+                networkDetectionService.detectNetwork(phoneNumber);
+
+        if (network == MobileNetwork.UNKNOWN) {
+            throw new IllegalArgumentException(
+                    "Unable to determine mobile network"
+            );
+        }
+
+        // 4. Get the airtime amount
+        BigDecimal amount = request.getAmount();
+
+        if (amount == null || amount.signum() <= 0) {
+            throw new IllegalArgumentException(
+                    "Airtime amount must be greater than zero"
+            );
+        }
+
+        log.info(
+                "Airtime request by user {}: network {}, recipient {}, amount UGX {}",
+                userId,
+                network,
+                phoneNumber,
+                amount
+        );
+
+        // 5. Find the user's wallet
         Wallet wallet = walletRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Wallet not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Wallet not found"));
 
+        // 6. Check the available balance
         if (wallet.getBalance().compareTo(amount) < 0) {
-            throw new RuntimeException("Insufficient balance");
+            throw new IllegalArgumentException(
+                    "Insufficient wallet balance"
+            );
         }
 
-        // Process with mobile money provider
-        var result = mobileMoneyService.processAirtimePurchase(provider, phoneNumber, amount);
+        // 7. Payment execution will be added after
+        // implementing:
+        // - Idempotency
+        // - Atomic wallet reservation
+        // - Provider confirmation
+        // - Failure reconciliation
 
-        if (!result.success()) {
-            throw new RuntimeException(result.message());
-        }
-
-        wallet.debit(amount);
-        walletRepository.save(wallet);
-
-        Transaction transaction = Transaction.builder()
-                .user(user)
-                .type("AIRTIME")
-                .amount(amount)
-                .currency("UGX")
-                .recipient(phoneNumber)
-                .description(provider + " airtime purchase")
-                .provider(provider)
-                .externalReference(result.reference())
-                .status("COMPLETED")
-                .build();
-
-        transactionRepository.save(transaction);
-
-        return TransactionResponse.builder()
-                .success(true)
-                .transactionId(transaction.getTransactionId())
-                .amount(transaction.getAmount())
-                .description(transaction.getDescription())
-                .status(transaction.getStatus())
-                .build();
+        throw new UnsupportedOperationException(
+                "Airtime purchase execution is not yet configured"
+        );
     }
+
 }

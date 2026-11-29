@@ -33,7 +33,8 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
-                        .requestMatchers("/auth/**", "/public/**", "/health", "/swagger-ui/**", "/api-docs/**").permitAll()
+                        .requestMatchers("/auth/**", "/public/**", "/health", "/swagger-ui/**",
+                                         "/actuator/health" ,"/api-docs/**").permitAll()
                         // Protected endpoints
                         .anyRequest().authenticated()
                 )

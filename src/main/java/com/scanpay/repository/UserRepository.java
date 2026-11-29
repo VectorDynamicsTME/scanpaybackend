@@ -1,6 +1,9 @@
 package com.scanpay.repository;
 
 import com.scanpay.entity.User;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -31,4 +34,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query(value = "SELECT * FROM users WHERE DATE(created_at) = CURRENT_DATE",
             nativeQuery = true)
     List<User> findTodayRegisteredUsers();
+
+    boolean existsByUsername(@NotBlank(message = "Username is required")
+                             @Size(min = 3, max = 20, message = "Username must be 3-20 characters")
+                             @Pattern(regexp = "^[a-zA-Z0-9._]+$", message = "Username can only contain letters, numbers, dots and underscores") String username);
+
+    Optional<User> findByUsername(String username);
 }
